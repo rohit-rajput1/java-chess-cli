@@ -8,7 +8,7 @@ Much safer than using a String like "white" (typos would cause bugs).
 */
 
 public enum Color {
-    WHITE;
+    WHITE,
     BLACK;
 
     // Handy helper - returns the opposite color.
