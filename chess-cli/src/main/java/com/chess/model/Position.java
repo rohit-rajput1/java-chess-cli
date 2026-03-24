@@ -1,95 +1,135 @@
 package com.chess.model;
 
-// Represent a single square on the board.
-// row: 0-7 (0=top, 7=bottom from array perspective)
-// col: 0-7 (0=leftmost column 'a',7=rightmost column 'h')
-
+/*
+ * CLASS: Position
+ *
+ * Represents a single square on the chess board.
+ *
+ * Board mapping (array perspective):
+ * - row: 0 to 7  → 0 = top, 7 = bottom
+ * - col: 0 to 7  → 0 = 'a', 7 = 'h'
+ *
+ * Example:
+ * (row=6, col=4) → "e2"
+ */
 public class Position {
-    // In Java, final is a keyword used to restrict modifications (this cannot be changed further).
+
+    /*
+     * 'final' means the value cannot be changed after initialization.
+     * Once a Position is created, its row and col are immutable.
+     *
+     * This is good design because:
+     * - Position should not change after creation
+     * - Prevents bugs in movement logic
+     */
     public final int row;
     public final int col;
 
-    public Position (int row, int col){
-        /*
-        `this` is a reference to the current object: It points to the object whose method/constructor is currently running
-        */
+    /*
+     * CONSTRUCTOR
+     *
+     * 'this' refers to the current object being created.
+     */
+    public Position(int row, int col) {
         this.row = row;
         this.col = col;
     }
 
-    // Check whether this position is within the 8x8 board.
-    // We'll call this constantly to avoid ArrayIndexOutBoundsException.
-    public boolean isValid(){
-        return row >=0 && row <8 && col >=0 && col < 8;
+    /*
+     * METHOD: isValid
+     *
+     * Checks whether this position is inside the 8x8 board.
+     *
+     * This prevents ArrayIndexOutOfBoundsException when accessing board[row][col].
+     */
+    public boolean isValid() {
+        return row >= 0 && row < 8 && col >= 0 && col < 8;
     }
 
     /*
-    What is @Override?
-    - @Override is an annotation as it tells the compiler that this method is meant to override a method from the parent class.
-    */
-
-    // Two positions are equal if they point to the same square.
-    // Java requires overriding  equals() to compare object contents, not just memory addresses (Which is what  == does by default)
+     * @Override
+     *
+     * Indicates that this method overrides a method from Object class.
+     *
+     * equals() is used to compare CONTENT of objects (not memory reference).
+     */
     @Override
-    public boolean equals(Object obj){
-        
-        // Step 1: Check if both are the exact same object (same memory)
-        // Like: "Are these literally the same thing?"
+    public boolean equals(Object obj) {
+
+        // Step 1: Same memory reference → definitely equal
         if (this == obj) return true;
 
-        // Step 2: Check if the other object is even a Position
-        // Like: "Is the other thing even the same type as me?"
-        if(!(obj instanceof Position)) return false;
+        // Step 2: Check type
+        // If obj is null OR not a Position → not equal
+        if (!(obj instanceof Position)) return false;
 
-        // Step 3: Convert (cast) the object to Position
-        // So we can access row and col
+        // Step 3: Cast to Position
         Position other = (Position) obj;
 
-        // Step 4: Compare the actual data
-        // Like: "Do we have same row AND same column?"
+        // Step 4: Compare actual data
         return this.row == other.row && this.col == other.col;
     }
 
-    // What is hashCode()?
-    // It returns a number (int) representing the object using in HashMap, HashSet etc.
-    // Since on the board we have 64 squares so count become (0-63)
+    /*
+     * METHOD: hashCode
+     *
+     * Used in HashMap, HashSet, etc.
+     *
+     * RULE:
+     * If two objects are equal (equals returns true),
+     * they MUST have the same hashCode.
+     *
+     * Since board has 64 squares:
+     * This creates a unique number from 0 to 63.
+     */
     @Override
-    public int hashCode(){
-        return 8*row+col; // unique number 0-63 for each square.
-        /*
-        | row | col | formula | result |
-        | --- | --- | ------- | ------ |
-        | 0   | 0   | 8*0 + 0 | 0      |
-        | 0   | 1   | 8*0 + 1 | 1      |
-        | 1   | 0   | 8*1 + 0 | 8      |
-        | 7   | 7   | 8*7 + 7 | 63     |
-        */        
-    } 
-
-    // Convert to chess notation like "e2" for display/debugging.
-    // col 0='a', col 1='b', ... col 7='h'
-    // row 7=rank 1, row 6=rank 2, ... row 0 = rank 8
-    // toString() Convert Object -> readable string
-    @Override
-    public String toString(){
-        char file = (char) ('a'+col); // Mapping
-        /*
-        | col | result |
-        | --- | ------ |
-        | 0   | 'a'    |
-        | 1   | 'b'    |
-        | 2   | 'c'    |
-        | 7   | 'h'    |
+    public int hashCode() {
+        return 8 * row + col;
+        /* 
+        | row | col | formula | result | 
+        | --- | --- | ------- | ------ | 
+        | 0   | 0   | 8*0 + 0 | 0      | 
+        | 0   | 1   | 8*0 + 1 | 1      | 
+        | 1   | 0   | 8*1 + 0 | 8      | 
+        | 7   | 7   | 8*7 + 7 | 63     | 
         */
-       int rank = 8 - row; // because chess board is reversed
-       /*
-        | row | rank |
-        | --- | ---- |
-        | 7   | 1    |
-        | 6   | 2    |
-        | 0   | 8    |
-       */
-        return "" + file +rank;
-        // row =6 and col=4 , -> "e2".
+    }
+
+    /*
+     * METHOD: toString
+     *
+     * Converts Position into chess notation (for display/debugging).
+     *
+     * Mapping:
+     * col: 0 → 'a', 1 → 'b', ..., 7 → 'h'
+     * row: 7 → rank 1, ..., 0 → rank 8
+     *
+     * Example:
+     * (row=6, col=4) → "e2"
+     */
+    @Override
+    public String toString() {
+
+        // Convert column to file (a-h)
+        char file = (char) ('a' + col);
+
+        /*
+         * Examples:
+         * col=0 → 'a'
+         * col=1 → 'b'
+         * col=7 → 'h'
+         */
+
+        // Convert row to rank (1-8)
+        int rank = 8 - row;
+
+        /*
+         * Examples:
+         * row=7 → 1
+         * row=6 → 2
+         * row=0 → 8
+         */
+
+        return "" + file + rank;
     }
 }
