@@ -47,7 +47,7 @@ public class Position {
 
         // Step 4: Compare the actual data
         // Like: "Do we have same row AND same column?"
-        return this.row = other.row && this.col == other.col;
+        return this.row == other.row && this.col == other.col;
     }
 
     // What is hashCode()?
